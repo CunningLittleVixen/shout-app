@@ -1,0 +1,14 @@
+name: little-vixen
+
+services:
+  little-vixen-app:
+    image: ghcr.io/cunninglittlevixen/shout-app:${IMAGE_TAG}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

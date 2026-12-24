@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Shout app</title>
+    <style>
+        body { background: #1e1e1e; color: #ddd; font-family: sans-serif; text-align: center; padding-top: 80px; }
+        input, button { font-size: 20px; padding: 8px 12px; }
+        #result { font-size: 48px; font-weight: bold; margin-top: 40px; letter-spacing: 2px; word-break: break-all; }
+        #error { color: #ff6b6b; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<h1>Shout app</h1>
+<form id="form">
+    <input id="word" placeholder="hello" autocomplete="off" autofocus>
+    <button type="submit">Крикнуть</button>
+</form>
+<div id="result"></div>
+<div id="error"></div>
+<script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const word = document.getElementById('word').value.trim();
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        result.textContent = '';
+        error.textContent = '';
+        const resp = await fetch('/api/shout?word=' + encodeURIComponent(word));
+        const data = await resp.json();
+        if (!resp.ok) {
+            error.textContent = data.error;
+            return;
+        }
+        for (const item of data.letters) {
+            const span = document.createElement('span');
+            span.textContent = item.letter;
+            span.style.color = item.color;
+            result.appendChild(span);
+        }
+    });
+</script>
+</body>
+</html>
