@@ -1,0 +1,24 @@
+---
+- name: Deploy shout-app to the shared server
+  hosts: all
+  gather_facts: false
+  vars:
+    app_dir: /opt/apps/little-vixen
+
+  tasks:
+    - name: Upload compose file
+      ansible.builtin.copy:
+        src: files/compose.yml
+        dest: "{{ app_dir }}/compose.yml"
+        mode: "0644"
+
+    - name: Set image tag
+      ansible.builtin.copy:
+        content: "IMAGE_TAG={{ image_tag }}\n"
+        dest: "{{ app_dir }}/.env"
+        mode: "0644"
+
+    - name: Start or update the service
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        state: present

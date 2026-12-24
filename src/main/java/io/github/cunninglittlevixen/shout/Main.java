@@ -1,23 +1,13 @@
 package io.github.cunninglittlevixen.shout;
 
-import java.util.Scanner;
+import java.io.IOException;
 
 public class Main {
-    public static void main(String[] args) {
-        ColoredWordFormatter formatter = new ColoredWordFormatter(new ColorPicker());
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("Введите слово латиницей (exit - выход):");
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim();
-            if (line.equalsIgnoreCase("exit")) {
-                break;
-            }
-            if (!line.matches("[A-Za-z]+")) {
-                System.out.println("Нужно одно слово из латинских букв.");
-                continue;
-            }
-            System.out.println(formatter.format(line));
-        }
+    public static void main(String[] args) throws IOException {
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+        ShoutServer server = new ShoutServer(port, new WordShouter(new ColorPicker()));
+        Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
+        server.start();
+        System.out.println("Shout app started on port " + port);
     }
 }
